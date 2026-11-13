@@ -7,7 +7,7 @@ import time
 
 from dotenv import load_dotenv
 from discord.ext import tasks
-from datetime import time
+from datetime import time as dt_time
 from zoneinfo import ZoneInfo
 
 load_dotenv(override=True)
@@ -122,7 +122,7 @@ async def restart_server():
 
     return "Timeout: Server wurde nicht neugestartet"
 
-@tasks.loop(time=time(6, 3, tzinfo=ZoneInfo("Europe/Berlin")))
+@tasks.loop(time=dt_time(6, 3, tzinfo=ZoneInfo("Europe/Berlin")))
 async def daily_status():
     status = await check_server_status()
     channel = client.get_channel(LS_CHANNEL_ID)
@@ -175,7 +175,7 @@ async def on_message(message):
             status = await check_server_status()
             await message.channel.send(status, mention_author=False)
 
-        if original_text.startswith("SET DATE "):
+        if original_text.startswith("SET DATE"):
             try:
                 _, _, day, month, clock = original_text.split()
                 hour, minute = map(int, clock.split(":"))
@@ -191,12 +191,15 @@ async def on_message(message):
                 await message.reply("✅ Ingame-Datum gespeichert!", mention_author=False)
 
             except ValueError:
-                await message.reply("Format: SET DATE 3 7 14:30", mention_author=False)
+                await message.reply("Format: SET DATE 10 12 14:30", mention_author=False)
 
         elif "monat" in text:
-            if game_clock["minutes"] is None:
+            print("DEBUG:", game_clock)
+
+            if game_clock["started"] is None or game_clock["minutes"] is None:
                 await message.reply("Bitte zuerst SET DATE verwenden.", mention_author=False)
-        else:
+                return
+
             elapsed = int((time.time() - game_clock["started"]) * 5 / 60)
             total = (game_clock["minutes"] + elapsed) % (120 * 1440)
 
@@ -204,10 +207,10 @@ async def on_message(message):
             month, day = divmod(days, 10)
             hour, minute = divmod(minutes, 60)
 
-        await message.reply(
-            f"📅 {day + 1}. {months[month]}\n"
-            f"🕒 {hour:02d}:{minute:02d} Uhr",
-            mention_author=False
-        )
+            await message.reply(
+                f"📅 {day + 1}. {months[month]}\n"
+                f"🕒 {hour:02d}:{minute:02d} Uhr",
+                mention_author=False
+            )
 
 client.run(TOKEN)
