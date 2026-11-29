@@ -198,7 +198,8 @@ async def on_message(message):
  
     # LS Server interactions in bot-channel
     if message.channel.id == LS_CHANNEL_ID:
-        text = message.content.lower()
+        original_text = message.content
+        text = original_text.lower()
         
         if "offline" in text or "status" in text:
             status = await check_server_status()
@@ -217,10 +218,8 @@ async def on_message(message):
             status = await check_server_status()
             await message.channel.send(status, mention_author=False)
 
-    if message.channel.id == LS_CHANNEL_ID or message.channel.id == LS_CHAT_CHANNEL:
-        original_text = message.content
-        text = original_text.lower()
-
+    if message.channel.id == LS_CHANNEL_ID:
+        
         if original_text.startswith("SET DATE"):
             try:
                 _, _, day, month, clock = original_text.split()
