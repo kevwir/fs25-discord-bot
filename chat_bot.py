@@ -174,7 +174,8 @@ async def on_ready():
 # Bot Functions 
 @client.event
 async def on_message(message):
-    global message_count, last_date
+    message_count = 0
+    last_date = None 
     if message.author.bot:
         return
 
@@ -196,6 +197,7 @@ async def on_message(message):
             if today != last_date:
                 message_count = 0
                 last_date = today
+                await message.reply("case 1: last date:", last_date)
 
             if message_count < 4:
                 message_count += 1
