@@ -188,10 +188,11 @@ async def on_message(message):
             quote = await get_quotes()
             await message.channel.reply(quote, mention_author=False)
 
-        if "was hältst du" in text or "was haltet ihr" in text:
+        if "was hältst du" in text or "was haltet ihr" in text or "was halten wir davon" in text:
             await message.reply("Abstand!", mention_author=False)
 
         if "morgen" in text or "moin" in text:
+            await message.reply("ich höre dich")
             if today != last_date:
                 message_count = 0
                 last_date = today
