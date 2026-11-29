@@ -8,6 +8,7 @@ import time
 from dotenv import load_dotenv
 from discord.ext import tasks
 from datetime import time as dt_time
+from datetime import datetime
 from zoneinfo import ZoneInfo
 
 load_dotenv(override=True)
@@ -16,11 +17,14 @@ CLANCHAT_ID = int(os.getenv("DISCORD_CLANCHAT_ID"))
 QUOTES_CHANNEL_ID = int(os.getenv("DISCORD_QUOTES_CHANNEL_ID"))
 LS_CHANNEL_ID = int(os.getenv("DISCORD_LS_CHANNEL_ID"))
 FS25_PANEL_URL = os.getenv("FS25_PANEL_URL")
+LS_CHAT_CHANNEL = 1553452486722060448
 
 intents = discord.Intents.default()
 intents.message_content = True
 client = discord.Client(intents=intents)
 
+
+# Chatbot
 @client.event
 async def on_ready():
     print(f"Bot erfolgreich angemeldet {client.user}")
@@ -40,10 +44,38 @@ async def get_quotes():
     selected_quote = random.choice(quotes)
     return selected_quote
 
+async def answer_goodMorning_message():
+    answers = ["Morgääähn! :zany_face:" , 
+                "servus grüezi und hallo" ,
+                "Moin Moin!",
+                "Moin :D ",
+                "Moini :eyes:",
+                "Mahl dir dei Zeit selbr!",
+                "Servus!,"
+                "Grüß Gott :D",
+                "Gude",
+                "Tach! :D",
+                "Guada Morga! :D",
+                "Morsche!",
+                "Noch’n schwarzen Kaffee für mich, stark und schwarz, dunkelstarkschwarz!",
+                "Guten Morgen! Und falls wir uns nicht mehr sehen: Guten Tag, guten Abend und gute Nacht!",
+                "Good Morning, Vietnam!",
+                "Wünscht ihr mir einen guten Morgen, oder meint ihr, dass es ein schöner Morgen ist, egal was ich wünsche?",
+                "Okay, ihr Faulpelze, raus aus den Federn!",
+                "Also heute ist der Murmeltiertag – schon wieder!",
+                "Seid gegrüßt zu dieser frühen Stunde!",
+                "Seid gegrüßt zu dieser frühen Stunde!",
+                "Wohlan, welch prächtiger Morgen!",
+                "Seid gegrüßt, edle Herrschaften!",
+                "Habt Ihr wohl geruht, holde Maid?",
+                "Einen gesegneten Morgen, werter Recke!",
+                "Möge Euch dieser Tag Glück und Wohlstand bringen!",
+                "Gott zum Gruße, edles Volk!",
+                ]
+    return random.choice(answers)
+
 # LS BOT
-
 game_clock = {"minutes": None, "started": None}
-
 months = [
     "Januar", "Februar", "März", "April",
     "Mai", "Juni", "Juli", "August",
@@ -139,24 +171,39 @@ async def on_ready():
     if not daily_status.is_running():
         daily_status.start()
 
+# Bot Functions 
 @client.event
 async def on_message(message):
+    global message_count, last_date
     if message.author.bot:
         return
+
+    today = datetime.now(ZoneInfo("Europe/Berlin")).date()
+
+    # Chat interactions
     if message.channel.id == CLANCHAT_ID:
         text = message.content.lower()
         
         if "michel" in text and "zitat" in text:
             quote = await get_quotes()
-            await message.channel.send(quote, mention_author=False)
+            await message.channel.reply(quote, mention_author=False)
 
         if "was hältst du" in text or "was haltet ihr" in text:
             await message.reply("Abstand!", mention_author=False)
- 
 
+        if "morgen" in text or "moin" in text:
+            if today != last_date:
+                message_count = 0
+                last_date = today
+
+            if message_count < 4:
+                message_count += 1
+                await message.reply(await answer_goodMorning_message(), mention_author=False)
+            
+ 
+    # LS Server interactions in bot-channel
     if message.channel.id == LS_CHANNEL_ID:
-        original_text = message.content
-        text = original_text.lower()
+        text = message.content.lower()
         
         if "offline" in text or "status" in text:
             status = await check_server_status()
@@ -174,6 +221,10 @@ async def on_message(message):
             await asyncio.sleep(100)
             status = await check_server_status()
             await message.channel.send(status, mention_author=False)
+
+    if message.channel.id == LS_CHANNEL_ID or message.channel.id == LS_CHAT_CHANNEL:
+        original_text = message.content
+        text = original_text.lower()
 
         if original_text.startswith("SET DATE"):
             try:
@@ -212,5 +263,6 @@ async def on_message(message):
                 f"🕒 {hour:02d}:{minute:02d} Uhr",
                 mention_author=False
             )
+
 
 client.run(TOKEN)
