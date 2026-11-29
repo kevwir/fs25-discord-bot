@@ -192,16 +192,8 @@ async def on_message(message):
         if "was hältst du" in text or "was haltet ihr" in text or "was halten wir davon" in text:
             await message.reply("Abstand!", mention_author=False)
 
-        if "morgen" in text or "moin" in text:
-            await message.reply("ich höre dich")
-            if today != last_date:
-                message_count = 0
-                last_date = today
-                await message.reply("case 1: last date:", last_date)
-
-            if message_count < 4:
-                message_count += 1
-                await message.reply(await answer_goodMorning_message(), mention_author=False)
+        if "guten morgen" in text or "moin" in text:
+            await message.reply(await answer_goodMorning_message(), mention_author=False)
             
  
     # LS Server interactions in bot-channel
